@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta name="referrer" content="no-referrer">
+<title>買い物リストを作る</title>
+<link rel="icon" href="data:,">
+<style>
+:root {
+  --bg: #f6f5f1; --card: #ffffff; --text: #1d1d1b; --muted: #66645e; --line: #dcd9d0;
+  --accent: #C23A1A; --accent-text: #ffffff; --warn: #8a5a00; --warn-bg: #fff3d6; --err: #a3281d;
+  --field: #fbfaf7;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #161715; --card: #202220; --text: #ecebe6; --muted: #a3a198; --line: #3a3d39;
+    --accent: #FF7A59; --accent-text: #1a0a05; --warn: #f0c36a; --warn-bg: #3a2f14; --err: #ff8f84;
+    --field: #191b19;
+  }
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; background: var(--bg); color: var(--text); line-height: 1.6;
+  font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Yu Gothic", "Noto Sans JP", system-ui, sans-serif;
+}
+main { max-width: 64rem; margin: 0 auto; padding: 1.25rem 1rem 3rem; }
+h1 { font-size: 1.5rem; margin: 0.5rem 0 0.25rem; }
+h2 { font-size: 1.05rem; margin: 0 0 0.6rem; }
+p { margin: 0.25rem 0 0.75rem; }
+.lead, .hint { color: var(--muted); font-size: 0.92rem; }
+section { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 1rem; margin: 1rem 0; }
+input, select, textarea, button { font: inherit; color: inherit; }
+input, select, textarea {
+  background: var(--field); border: 1px solid var(--line); border-radius: 8px; padding: 0.5rem 0.6rem; min-width: 0; width: 100%;
+}
+input:focus-visible, select:focus-visible, textarea:focus-visible, button:focus-visible, a:focus-visible {
+  outline: 2px solid var(--accent); outline-offset: 1px;
+}
+textarea { min-height: 7rem; resize: vertical; }
+button, .btn {
+  display: inline-block; background: var(--card); border: 1px solid var(--line); border-radius: 999px; padding: 0.5rem 1rem;
+  cursor: pointer; text-decoration: none; color: var(--text); font-size: 0.95rem;
+}
+button.primary, .btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-text); font-weight: 600; }
+button:disabled { opacity: 0.5; cursor: default; }
+.row-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.75rem; }
+
+/* table */
+.head, .item { display: grid; gap: 0.4rem; align-items: center; grid-template-columns: minmax(8rem, 3fr) minmax(6rem, 2fr) 10rem 10rem 4.2rem 2.4rem; }
+.head { font-size: 0.8rem; color: var(--muted); padding: 0 0.1rem 0.25rem; }
+.item { padding: 0.35rem 0; border-top: 1px solid var(--line); }
+.pair { display: grid; gap: 0.3rem; grid-template-columns: 1fr 5.2rem; }
+.pair.qty { grid-template-columns: 1fr 5.6rem; }
+.del { padding: 0.3rem 0; width: 2.4rem; height: 2.4rem; border-radius: 8px; color: var(--muted); }
+.fl { display: none; }
+@media (max-width: 720px) {
+  .head { display: none; }
+  .item { grid-template-columns: 1fr 1fr 2.4rem; grid-template-areas: "name name del" "store store store" "price qty qty" "count . ."; padding: 0.7rem 0; }
+  .item .c-name { grid-area: name; } .item .c-store { grid-area: store; } .item .c-price { grid-area: price; }
+  .item .c-qty { grid-area: qty; } .item .c-count { grid-area: count; } .item .del { grid-area: del; }
+  .fl { display: block; font-size: 0.75rem; color: var(--muted); }
+}
+
+/* output */
+.out { display: grid; gap: 1rem; grid-template-columns: minmax(0, 18rem) 1fr; align-items: start; }
+@media (max-width: 720px) { .out { grid-template-columns: 1fr; } }
+.qrbox { background: #fff; border-radius: 10px; padding: 0; line-height: 0; width: 100%; max-width: 18rem; aspect-ratio: 1; display: grid; place-items: center; border: 1px solid var(--line); }
+.qrbox canvas { width: 100%; height: auto; image-rendering: pixelated; }
+.qrbox.empty { background: var(--field); color: var(--muted); line-height: 1.5; font-size: 0.9rem; text-align: center; padding: 1rem; }
+.state { font-weight: 600; margin: 0 0 0.25rem; }
+.state.tight { color: var(--warn); }
+.state.big { color: var(--err); }
+.bytes { color: var(--muted); font-size: 0.9rem; }
+.note { background: var(--warn-bg); color: var(--warn); border-radius: 8px; padding: 0.5rem 0.75rem; margin: 0.5rem 0; font-size: 0.92rem; }
+.copied { min-height: 1.5rem; color: var(--accent); font-size: 0.9rem; }
+.summary ul { margin: 0.25rem 0 0.75rem; padding-left: 1.2rem; }
+[hidden] { display: none !important; }
+footer { color: var(--muted); font-size: 0.85rem; text-align: center; margin-top: 2rem; }
+footer a { color: inherit; }
+</style>
+</head>
+<body>
+<main>
+  <h1>買い物リストを作る</h1>
+  <p class="lead">パソコンで作ったリストを、スマホのアプリへ渡します。入力した内容はこのページの中だけに置かれ、どこにも送られません。</p>
+
+  <section id="summary" class="summary" hidden aria-live="polite">
+    <h2>リンクから読み込んだリスト</h2>
+    <p id="summary-text"></p>
+    <ul id="summary-list"></ul>
+    <div class="row-actions">
+      <a id="open-app" class="btn primary" href="#">アプリで開く</a>
+      <a id="store-link" class="btn" href="#">アプリを入手する</a>
+    </div>
+    <p class="hint">アプリが入っていないと開けません。入っていない場合は、上のボタンから入手してください。下の表にも同じ内容が読み込まれています。</p>
+  </section>
+
+  <section aria-labelledby="t-list">
+    <h2 id="t-list">買うもの</h2>
+    <p class="hint">店と値段と量は空のままで構いません。店の順番は、表に最初に出てきた順になります。</p>
+    <div class="head" aria-hidden="true"><span>品名</span><span>買う店</span><span>値段</span><span>量</span><span>個数</span><span></span></div>
+    <div id="rows"></div>
+    <datalist id="stores"></datalist>
+    <div class="row-actions">
+      <button type="button" id="add-row">行を追加</button>
+      <button type="button" id="clear-all">すべて消す</button>
+    </div>
+  </section>
+
+  <section aria-labelledby="t-paste">
+    <h2 id="t-paste">表計算やメモから貼り付け</h2>
+    <p class="hint">表計算でコピーした表（タブ区切り・カンマ区切り）や、1行に1品のメモを貼り付けられます。列は「品名・店・値段・量」の順です。列が1つだけなら品名として読みます。</p>
+    <label for="paste" class="hint">ここに貼り付け</label>
+    <textarea id="paste" spellcheck="false" placeholder="牛乳&#9;スーパーA&#9;198&#9;1L"></textarea>
+    <div class="row-actions">
+      <button type="button" id="paste-go" class="primary">表に取り込む</button>
+      <button type="button" id="paste-replace">表を置き換えて取り込む</button>
+    </div>
+    <p id="paste-result" class="hint" aria-live="polite"></p>
+  </section>
+
+  <section aria-labelledby="t-out">
+    <h2 id="t-out">スマホへ渡す</h2>
+    <div class="out">
+      <div id="qrbox" class="qrbox empty"><span id="qr-empty">品名を入力すると、ここにQRコードが出ます。</span><canvas id="qr" hidden role="img" aria-label="リストのQRコード"></canvas></div>
+      <div>
+        <p id="state" class="state" aria-live="polite"></p>
+        <p id="state-note" class="note" hidden></p>
+        <p id="bytes" class="bytes"></p>
+        <div class="row-actions">
+          <button type="button" id="copy-link" class="primary" disabled>リンクをコピー</button>
+          <button type="button" id="copy-text" disabled>テキストをコピー</button>
+        </div>
+        <p id="copied" class="copied" aria-live="polite"></p>
+        <p class="hint">QRコードは、スマホの標準のカメラで読み取れます。リンクは、自分宛てのメッセージなどに貼って送ってください。テキストは、アプリの「貼り付ける」にある「ペースト」で読み込めます。</p>
+      </div>
+    </div>
+  </section>
+
+  <footer>この画面は通信しません。保存先はお使いのブラウザの中だけです。</footer>
+</main>
+<script src="codec.js"></script>
+<script src="qr.js"></script>
+<script src="make.js"></script>
+</body>
+</html>

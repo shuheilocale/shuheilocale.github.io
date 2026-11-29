@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<script>if (/(?:^#|&)d=/.test(location.hash)) location.replace("make.html" + location.hash);</script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ノコリナシ — 店を出たら、買い残しを知らせる。</title>
+<meta name="description" content="ノコリナシは、はしご買い物の買い残しを、店を出るときに通知で知らせる買い物リストです。リストはパソコンで作って、QR・リンク・貼り付けで取り込めます。">
+<style>
+  :root{
+    --paper:#FBF6EE; --card:#FFFFFF; --ink:#23262B; --muted:#6B6258;
+    --accent:#D8351F; --line:rgba(216,53,31,.16);
+    --font:"Hiragino Sans","Hiragino Kaku Gothic ProN",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{font-family:var(--font);color:var(--ink);background:var(--paper);line-height:1.75;
+    background-image:linear-gradient(180deg,#FDFBF6,#F6EEE1);min-height:100vh}
+  .wrap{max-width:760px;margin:0 auto;padding:32px 22px 64px}
+  a{color:var(--accent)}
+  .lang{display:flex;gap:14px;justify-content:flex-end;font-size:14px;font-weight:700}
+  header.hero{text-align:center;padding:40px 0 26px}
+  .icon{width:108px;height:108px;border-radius:24px;box-shadow:0 14px 30px rgba(120,60,30,.22);display:block;margin:0 auto 18px}
+  h1{font-size:34px;letter-spacing:.5px}
+  .tag{color:var(--muted);font-size:17px;margin-top:8px}
+  .cta{display:inline-block;margin-top:22px;background:var(--accent);color:#fff;text-decoration:none;
+    font-weight:800;padding:13px 26px;border-radius:100px;box-shadow:0 12px 28px rgba(216,53,31,.28)}
+  section{margin-top:40px}
+  h2{font-size:22px;margin-bottom:14px}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  @media(max-width:560px){.grid{grid-template-columns:1fr}}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px 20px;
+    box-shadow:0 8px 20px rgba(120,60,30,.06)}
+  .card .t{font-weight:800;font-size:16px}
+  .card .d{color:var(--muted);font-size:14px;margin-top:4px}
+  ol.steps{counter-reset:s;list-style:none;display:grid;gap:12px}
+  ol.steps li{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 18px 14px 56px;position:relative}
+  ol.steps li::before{counter-increment:s;content:counter(s);position:absolute;left:14px;top:50%;transform:translateY(-50%);
+    width:30px;height:30px;border-radius:50%;background:var(--accent);color:#fff;font-weight:800;
+    display:flex;align-items:center;justify-content:center;font-size:15px}
+  .note{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px 20px;color:var(--muted);font-size:14px}
+  .pill{display:inline-flex;align-items:center;gap:8px;background:#fff;border:1px solid var(--line);
+    border-radius:100px;padding:8px 16px;font-weight:700;font-size:14px;color:var(--ink);text-decoration:none}
+  footer{margin-top:54px;border-top:1px solid var(--line);padding-top:22px;color:var(--muted);font-size:13px;text-align:center}
+  footer a{margin:0 8px}
+  h3{font-size:18px;margin:22px 0 8px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hero">
+    <h1>ノコリナシ</h1>
+    <div class="tag">店を出たら、買い残しを知らせる。</div>
+    <a class="cta" href="make.html">パソコンでリストを作る</a>
+  </header>
+
+  <section>
+    <p>スーパーとドラッグストアを、はしごして買い物する（買い回り）人のための買い物リストです。店を出るときに、その店で買い残した品を通知で知らせます。次の店で買う品は、1タップで持ち越せます。</p>
+    <p style="margin-top:10px">チラシや通販を見ながら、パソコンでリストを作れます。できたリストは、QR・リンク・貼り付けのどれかで iPhone に取り込みます。</p>
+  </section>
+
+  <section>
+    <h2>主な特長</h2>
+    <div class="grid">
+      <div class="card"><div class="t">店を出るときに知らせる</div><div class="d">その店に買い残しがあるときだけ通知します。全部買えた店では鳴りません。</div></div>
+      <div class="card"><div class="t">店ごとの道順</div><div class="d">回る順に店を並べ、店ごとに品と進み具合が見えます。並べ替えもできます。</div></div>
+      <div class="card"><div class="t">持ち越し</div><div class="d">買えなかった品は、次の店へ1タップで移せます。最後の店なら来週へ。</div></div>
+      <div class="card"><div class="t">単価と税込で比べる</div><div class="d">値段と量を入れると、100gあたり・1ロールあたりなどを税込で計算します。</div></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>使い方</h2>
+    <ol class="steps">
+      <li>パソコンで<a href="make.html">リストの作成ページ</a>を開き、品名・買う店・値段と量を入れます（表計算からの貼り付けもできます）。</li>
+      <li>iPhone の標準のカメラで QR を読む、リンクを自分に送って開く、またはテキストをアプリに貼り付けて取り込みます。店の場所は、近くの候補から選びます。</li>
+      <li>買い物に出かけます。店を出るときに、買い残しがあれば通知が届きます。</li>
+    </ol>
+  </section>
+
+  <section>
+    <h2>料金</h2>
+    <p>通知、チェック、編集、データの閲覧と削除など、基本の機能は購入しなくても使えます。</p>
+    <p style="margin-top:10px">買い切りの Pro では、2回目以降の複数店ぶんの一括取り込み、ほかの店の底値の表示、店の登録を20店までに広げることができます。月額はありません。一度の購入で、ずっと使えます。</p>
+  </section>
+
+  <section>
+    <h2>プライバシー</h2>
+    <div class="note">アカウントも、当方のサーバーもありません。リストや位置情報を送信することはなく、解析・広告もありません。データはお使いの端末の中だけにあります。詳しくは <a href="privacy.html">プライバシーポリシー</a> をご覧ください。</div>
+  </section>
+
+  <section id="contact">
+    <h2>お問い合わせ・サポート</h2>
+    <p>ご質問・ご要望・不具合報告は、お問い合わせフォームよりお寄せください。</p>
+    <p style="margin-top:10px"><a class="pill" href="https://docs.google.com/forms/d/e/1FAIpQLSclJvZ8K6o9dhGikZdl5Q3rUEl38eMvg12mErrJnZo1JvGYPg/viewform?usp=dialog">お問い合わせフォームを開く</a></p>
+  </section>
+
+  <footer>
+    <div><a href="privacy.html">プライバシーポリシー</a> ·
+      <a href="make.html">リストの作成ページ</a> ·
+      <a href="https://docs.google.com/forms/d/e/1FAIpQLSclJvZ8K6o9dhGikZdl5Q3rUEl38eMvg12mErrJnZo1JvGYPg/viewform?usp=dialog">お問い合わせ</a></div>
+    <div style="margin-top:8px">© 2026 shuheilocale</div>
+  </footer>
+</div>
+</body>
+</html>
